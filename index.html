@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clip — Video downloader</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font-family:
+          Inter,
+          Segoe UI,
+          Arial,
+          sans-serif;
+        color: #eef1ff;
+        background: #10121f;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 80% 10%, #272345 0, transparent 36%),
+          radial-gradient(circle at 10% 90%, #19313a 0, transparent 32%),
+          #10121f;
+      }
+      .shell {
+        max-width: 1040px;
+        margin: auto;
+        padding: 30px 28px 50px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 68px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-weight: 800;
+        font-size: 21px;
+        letter-spacing: 0.02em;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #9d8bff, #63d5c6);
+        color: #10121f;
+        font-size: 16px;
+      }
+      .local {
+        font-size: 12px;
+        color: #abb3ce;
+        border: 1px solid #353b53;
+        border-radius: 99px;
+        padding: 8px 12px;
+      }
+      .local:before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: #66d8ba;
+        border-radius: 50%;
+        margin-right: 7px;
+      }
+      main {
+        max-width: 810px;
+        margin: auto;
+      }
+      .eyebrow {
+        color: #8eebd2;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 58px);
+        line-height: 1.06;
+        letter-spacing: -0.045em;
+        margin: 17px 0;
+      }
+      .intro {
+        color: #aeb6ce;
+        font-size: 17px;
+        line-height: 1.6;
+        max-width: 590px;
+        margin: 0 0 32px;
+      }
+      .card {
+        background: rgba(28, 31, 48, 0.96);
+        border: 1px solid #383d58;
+        border-radius: 22px;
+        padding: 30px;
+        box-shadow: 0 24px 70px #080a1680;
+      }
+      .cardtop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .cardtitle {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .pills {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        border-radius: 99px;
+        padding: 7px 10px;
+        background: #30344b;
+        color: #c8cbe1;
+      }
+      label {
+        display: block;
+        color: #cbd0e2;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 9px;
+      }
+      .entry {
+        display: flex;
+        gap: 10px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #484e6b;
+        background: #111522;
+        border-radius: 11px;
+        color: #fff;
+        padding: 15px 16px;
+        font: inherit;
+        outline: none;
+      }
+      input::placeholder {
+        color: #707b98;
+      }
+      input:focus {
+        border-color: #8e83f2;
+        box-shadow: 0 0 0 3px #8e83f233;
+      }
+      button {
+        border: 0;
+        border-radius: 11px;
+        padding: 14px 23px;
+        background: linear-gradient(120deg, #a999ff, #80e4d2);
+        color: #111522;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:hover {
+        filter: brightness(1.08);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .hint {
+        font-size: 13px;
+        line-height: 1.55;
+        color: #8e98b5;
+        margin: 13px 0 0;
+      }
+      .status {
+        display: none;
+        margin-top: 20px;
+        padding: 14px 16px;
+        border: 1px solid #48506b;
+        border-radius: 11px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #d9def1;
+        background: #252a3d;
+        overflow-wrap: anywhere;
+      }
+      .status.show {
+        display: block;
+      }
+      .status.success {
+        border-color: #3a947f;
+        color: #a8f0dd;
+      }
+      .status.error {
+        border-color: #aa5969;
+        color: #ffc1cc;
+      }
+      .footer {
+        display: flex;
+        gap: 24px;
+        justify-content: space-between;
+        margin-top: 24px;
+        color: #929bb5;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .footer strong {
+        color: #d2d7e8;
+      }
+      @media (max-width: 600px) {
+        .shell {
+          padding: 22px 18px 40px;
+        }
+        header {
+          margin-bottom: 48px;
+        }
+        .card {
+          padding: 21px;
+        }
+        .cardtop,
+        .entry,
+        .footer {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .pills {
+          margin-top: 2px;
+        }
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand"><span class="logo">▶</span> clip</div>
+        <div class="local">LOCAL TOOL</div>
+      </header>
+      <main>
+        <div class="eyebrow">Save a video</div>
+        <h1>One link.<br />Ready to keep.</h1>
+        <p class="intro">
+          Paste a YouTube video or Instagram Reel link and save it to your
+          computer.
+        </p>
+        <section class="card">
+          <div class="cardtop">
+            <div class="cardtitle">Download a video</div>
+            <div class="pills">
+              <span class="pill">YOUTUBE</span
+              ><span class="pill">INSTAGRAM REELS</span>
+            </div>
+          </div>
+          <form id="form">
+            <label for="url">Video link</label>
+            <div class="entry">
+              <input
+                id="url"
+                type="url"
+                placeholder="https://..."
+                required
+                autocomplete="url"
+              /><button id="button" type="submit">Download ↓</button>
+            </div>
+            <p class="hint">
+              Paste a public link. Only download videos you have permission to
+              save.
+            </p>
+          </form>
+          <div
+            id="status"
+            class="status"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </section>
+        <div class="footer">
+          <div>
+            <strong>Where does it go?</strong><br />Videos are saved in the
+            project's downloads folder.
+          </div>
+          <div>
+            <strong>Having trouble?</strong><br />Private or sign-in-only videos
+            may not work.
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      const form = document.getElementById("form");
+      const input = document.getElementById("url");
+      const button = document.getElementById("button");
+      const status = document.getElementById("status");
+      function show(message, kind) {
+        status.textContent = message;
+        status.className = "status show " + kind;
+      }
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const url = input.value.trim();
+        let parsed;
+        try {
+          parsed = new URL(url);
+        } catch {
+          show("Please enter a valid video link.", "error");
+          return;
+        }
+        const sites = [
+          "youtube.com",
+          "www.youtube.com",
+          "m.youtube.com",
+          "youtu.be",
+          "instagram.com",
+          "www.instagram.com",
+          "m.instagram.com",
+        ];
+        if (
+          !["http:", "https:"].includes(parsed.protocol) ||
+          !sites.includes(parsed.hostname.toLowerCase())
+        ) {
+          show("Please use a YouTube or Instagram link.", "error");
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "Downloading...";
+        show(
+          "Downloading your video. This may take a little while; keep this page open.",
+          "",
+        );
+        try {
+          const response = await fetch("/download", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url }),
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Download failed.");
+          show(
+            "Saved to your downloads folder: " + (result.title || "Video"),
+            "success",
+          );
+        } catch (error) {
+          show(
+            error.message || "Could not reach the local downloader.",
+            "error",
+          );
+        } finally {
+          button.disabled = false;
+          button.textContent = "Download ↓";
+        }
+      });
+    </script>
+  </body>
+</html>
